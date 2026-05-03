@@ -146,6 +146,34 @@ router.post('/', candidateCvUpload, async (req: Request, res: Response) => {
       await fs.unlink(req.file.path).catch(() => undefined);
     }
 
+    const ctorName =
+      typeof err === 'object' && err !== null && 'constructor' in err
+        ? (err as { constructor?: { name?: string } }).constructor?.name
+        : undefined;
+    const isPrismaInitFailure = ctorName === 'PrismaClientInitializationError';
+
+    if (isPrismaInitFailure) {
+      console.error('[POST /api/candidates] Database connection failed', err);
+      const envelope: ApiErrorEnvelope = {
+        status: 'error',
+        code: 'SERVICE_UNAVAILABLE',
+        error:
+          'Cannot connect to the database. Verify DATABASE_URL matches your Postgres instance (see docker-compose) and that the server is running.',
+      };
+      return res.status(503).json(envelope);
+    }
+
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2021') {
+      console.error('[POST /api/candidates] Missing database tables', err);
+      const envelope: ApiErrorEnvelope = {
+        status: 'error',
+        code: 'SERVICE_UNAVAILABLE',
+        error:
+          'Database tables are missing. From the backend folder run: npx prisma migrate deploy',
+      };
+      return res.status(503).json(envelope);
+    }
+
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       const envelope: ApiErrorEnvelope = prismaUniqueTargetsEmail(err.meta)
         ? {
