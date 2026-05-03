@@ -17,8 +17,17 @@ export { CandidateStatus } from '@prisma/client';
 // ============================================================================
 
 /**
- * Candidate create payload - used for POST /api/candidates
- * Excludes auto-generated fields (id, createdAt, updatedAt)
+ * Field-level validation issue for 400 responses.
+ */
+export interface ValidationIssue {
+  field: string;
+  message: string;
+}
+
+/**
+ * Candidate create payload — logical shape after parsing POST `/api/candidates`.
+ * Transport: `multipart/form-data` with text fields; optional `education` / `experience` as JSON strings.
+ * Optional CV file uses field name `cv` (handled separately by Multer, not part of this interface).
  */
 export interface CandidateCreatePayload {
   firstName: string;
@@ -169,6 +178,25 @@ export interface ExperienceResponse {
 // ============================================================================
 // API RESPONSE TYPES
 // ============================================================================
+
+/**
+ * Success envelope per `.specify/memory/api-design.md`
+ */
+export interface ApiSuccessEnvelope<T> {
+  status: 'success';
+  data: T;
+  error: null;
+}
+
+/**
+ * Error envelope per `.specify/memory/api-design.md`
+ */
+export interface ApiErrorEnvelope {
+  status: 'error';
+  error: string;
+  code: string;
+  details?: ValidationIssue[];
+}
 
 /**
  * Standard API success response wrapper
