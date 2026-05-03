@@ -7,11 +7,13 @@ import {
   buildExperiencePayload,
   validateCandidateForm,
 } from '../../utils/candidateFormValidation';
+import { Snackbar } from '../common/Snackbar';
 import styles from './CandidateForm.module.css';
 
 export interface CandidateFormProps {
   onSuccess?: (candidate: CandidateResponse) => void;
   onError?: (error: Error) => void;
+  onNavigateHome?: () => void;
 }
 
 type EducationRow = EducationRowValues & { id: string };
@@ -45,7 +47,7 @@ function emptyExperienceRow(): ExperienceRow {
   };
 }
 
-export const CandidateForm: React.FC<CandidateFormProps> = ({ onSuccess, onError }) => {
+export const CandidateForm: React.FC<CandidateFormProps> = ({ onSuccess, onError, onNavigateHome }) => {
   const rootId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
@@ -67,6 +69,8 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ onSuccess, onError
   const [serverDetails, setServerDetails] = useState<{ field: string; message: string }[] | null>(
     null,
   );
+  const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
+  const [snackbarType, setSnackbarType] = useState<'success' | 'error'>('success');
 
   const formValues = useMemo(
     () => ({
@@ -166,19 +170,31 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ onSuccess, onError
       const candidate = await createCandidate(fd);
       const msg = `Candidate ${candidate.firstName} ${candidate.lastName} was added successfully.`;
       setSuccessMessage(msg);
+      setSnackbarMessage(msg);
+      setSnackbarType('success');
       resetForm();
       onSuccess?.(candidate);
+      
+      // Navigate home after a brief delay to allow snackbar animation to complete
+      setTimeout(() => {
+        onNavigateHome?.();
+      }, 500);
     } catch (err: unknown) {
       if (err instanceof CandidatesApiError) {
         setServerMessage(err.message);
         setServerDetails(err.details ?? null);
+        setSnackbarMessage(err.message);
       } else if (err instanceof Error) {
         setServerMessage(err.message);
         setServerDetails(null);
+        setSnackbarMessage(err.message);
       } else {
-        setServerMessage('Something went wrong. Please try again.');
+        const msg = 'Something went wrong. Please try again.';
+        setServerMessage(msg);
         setServerDetails(null);
+        setSnackbarMessage(msg);
       }
+      setSnackbarType('error');
       const errObj = err instanceof Error ? err : new Error(String(err));
       onError?.(errObj);
     } finally {
@@ -746,6 +762,15 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ onSuccess, onError
           Clear form
         </button>
       </div>
+
+      {snackbarMessage && (
+        <Snackbar
+          message={snackbarMessage}
+          type={snackbarType}
+          duration={3000}
+          onClose={() => setSnackbarMessage(null)}
+        />
+      )}
     </form>
   );
 };

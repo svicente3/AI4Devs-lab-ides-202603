@@ -1,0 +1,138 @@
+.homePage {
+  min-height: 100vh;
+  background-color: #fafafa;
+}
+
+.header {
+  background-color: white;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.mainTitle {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  color: #333;
+  letter-spacing: -0.5px;
+}
+
+.addButton {
+  padding: 10px 24px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.addButton:hover {
+  background-color: #1565c0;
+}
+
+.addButton:active {
+  background-color: #0d47a1;
+}
+
+.candidatesSection {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.sectionTitle {
+  margin: 0 0 24px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.candidatesList {
+  display: grid;
+  gap: 16px;
+}
+
+.loading {
+  text-align: center;
+  padding: 48px 24px;
+  font-size: 16px;
+  color: #666;
+}
+
+.error {
+  background-color: #ffebee;
+  border: 1px solid #ef5350;
+  border-radius: 4px;
+  padding: 16px;
+  color: #c62828;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.empty {
+  background-color: white;
+  border: 2px dashed #e0e0e0;
+  border-radius: 8px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty p {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  color: #999;
+}
+
+.addButtonSecondary {
+  padding: 10px 24px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.addButtonSecondary:hover {
+  background-color: #1565c0;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 16px;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .mainTitle {
+    font-size: 32px;
+  }
+
+  .addButton {
+    width: 100%;
+    text-align: center;
+  }
+
+  .candidatesSection {
+    padding: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .empty {
+    padding: 32px 16px;
+  }
+}

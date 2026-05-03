@@ -1,0 +1,154 @@
+.candidateItem {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: #fafafa;
+  transition: box-shadow 0.2s ease;
+}
+
+.candidateItem:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.primaryInfo {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.nameSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.statusRejected {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.contactInfo {
+  font-size: 14px;
+  color: #555;
+}
+
+.contactInfo p {
+  margin: 6px 0;
+}
+
+.collapsibleSections {
+  margin-top: 12px;
+}
+
+.detailsSection {
+  margin-bottom: 12px;
+}
+
+.summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+
+.summary:hover {
+  background-color: #eeeeee;
+}
+
+.summary::marker {
+  color: #666;
+}
+
+.content {
+  padding: 12px;
+  background-color: white;
+  border: 1px solid #e8e8e8;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+}
+
+.educationItem,
+.experienceItem {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.educationItem:last-child,
+.experienceItem:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.educationItem p,
+.experienceItem p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.dates {
+  font-size: 13px;
+  color: #999;
+  font-style: italic;
+}
+
+.description {
+  font-size: 13px;
+  color: #777;
+  line-height: 1.5;
+}
+
+.emptyState {
+  padding: 12px;
+  color: #999;
+  font-style: italic;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .candidateItem {
+    padding: 12px;
+  }
+
+  .nameSection {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .name {
+    font-size: 16px;
+  }
+
+  .summary {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}

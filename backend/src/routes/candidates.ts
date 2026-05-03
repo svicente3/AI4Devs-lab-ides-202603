@@ -78,6 +78,47 @@ function prismaUniqueTargetsEmail(meta: unknown): boolean {
   return target === 'email';
 }
 
+router.get('/', async (req: Request, res: Response) => {
+  try {
+    const candidates = await prisma.candidate.findMany({
+      include: { education: true, experience: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const envelope: ApiSuccessEnvelope<CandidateResponse[]> = {
+      status: 'success',
+      data: candidates.map(mapCandidateRowToResponse),
+      error: null,
+    };
+    return res.status(200).json(envelope);
+  } catch (err: unknown) {
+    const ctorName =
+      typeof err === 'object' && err !== null && 'constructor' in err
+        ? (err as { constructor?: { name?: string } }).constructor?.name
+        : undefined;
+    const isPrismaInitFailure = ctorName === 'PrismaClientInitializationError';
+
+    if (isPrismaInitFailure) {
+      console.error('[GET /api/candidates] Database connection failed', err);
+      const envelope: ApiErrorEnvelope = {
+        status: 'error',
+        code: 'SERVICE_UNAVAILABLE',
+        error:
+          'Cannot connect to the database. Verify DATABASE_URL matches your Postgres instance and that the server is running.',
+      };
+      return res.status(503).json(envelope);
+    }
+
+    console.error('[GET /api/candidates] Unexpected error', err);
+    const envelope: ApiErrorEnvelope = {
+      status: 'error',
+      code: 'INTERNAL_ERROR',
+      error: 'Something went wrong while fetching candidates. Please try again later.',
+    };
+    return res.status(500).json(envelope);
+  }
+});
+
 router.post('/', candidateCvUpload, async (req: Request, res: Response) => {
   const body = req.body as Record<string, string | undefined>;
 
