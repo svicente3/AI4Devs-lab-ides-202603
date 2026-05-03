@@ -13,8 +13,108 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================================================
+// USER MODEL - System users (Recruiters, Admins, etc.)
+// ============================================================================
 model User {
   id    Int     @id @default(autoincrement())
   email String  @unique
   name  String?
+}
+
+// ============================================================================
+// CANDIDATE MODEL - Core candidate information for ATS
+// ============================================================================
+model Candidate {
+  id            String     @id @default(uuid())
+  firstName     String     @db.VarChar(100)
+  lastName      String     @db.VarChar(100)
+  /// Unique identifier for login/contact; format validated at API layer (RFC 5322–oriented regex).
+  email         String     @unique @db.VarChar(255)
+  phone         String?    @db.VarChar(20)
+  address       String?    @db.Text
+  
+  /// CV file path or URL reference (PDF/DOCX)
+  cvFilePath    String?    @db.VarChar(500)
+  
+  /// Current status in the recruitment process
+  status        CandidateStatus @default(PENDING)
+  
+  /// Relations
+  education     Education[]
+  experience    Experience[]
+  
+  /// Audit fields
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  /// Indexes for query performance (email covered by @unique)
+  @@index([createdAt])
+  @@index([status])
+}
+
+// ============================================================================
+// EDUCATION MODEL - Candidate education history (scalable relation)
+// ============================================================================
+model Education {
+  id            String     @id @default(uuid())
+  candidateId   String
+  candidate     Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  /// Education details
+  institution   String     @db.VarChar(255)
+  degree        String     @db.VarChar(100)
+  fieldOfStudy  String     @db.VarChar(100)
+  startDate     DateTime?
+  endDate       DateTime?
+  
+  /// Additional notes or details
+  description   String?    @db.Text
+  
+  /// Audit fields
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  /// Indexes
+  @@index([candidateId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// EXPERIENCE MODEL - Candidate work experience (scalable relation)
+// ============================================================================
+model Experience {
+  id            String     @id @default(uuid())
+  candidateId   String
+  candidate     Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  /// Job details
+  companyName   String     @db.VarChar(255)
+  jobTitle      String     @db.VarChar(100)
+  startDate     DateTime
+  endDate       DateTime?
+  
+  /// Additional notes or details
+  description   String?    @db.Text
+  
+  /// Whether this is current position
+  isCurrent     Boolean    @default(false)
+  
+  /// Audit fields
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  /// Indexes
+  @@index([candidateId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+enum CandidateStatus {
+  PENDING  /// Candidate added but not reviewed
+  REVIEWED /// Candidate reviewed by recruiter
+  REJECTED /// Candidate rejected
+  HIRED    /// Candidate hired
 }
